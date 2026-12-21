@@ -113,34 +113,7 @@ WaiterDRGMouseZOff:
 	SetTimer, WaiterDRGMouseZOff, off
 	return
 ;-------Keyset
-^+z::MsgBox2(NarrateActiveWindow(), true)
-^+F2::Reload
 #if IsDefaultContext()
-^+F1::
-	MsgBox,
-	(
-Layer 1
-Left: Open Git client
-Right: Auto Move; hold XButton2 for Playground
-XButton1: Open C:\; hold XButton2 for Obsidian
-Wheel: Faster scrolling
-
-Layer 2
-Left: Move window right; hold XButton2 to open Oblivion
-Right: Move window right; hold XButton2 to close active window
-XButton1: Open Coding; hold XButton2 for Strands
-Wheel up/down: Minimize/close mouseover window
-
-Layer 3
-Left: Move window top-left; hold XButton2 to open Mod Organizer
-Right: Maximize window
-XButton1: Open terminal
-
-Layer 4
-Right: Close Chrome window
-XButton1: Send Space to Google Play Music
-	)
-	return
 MButton::WinTab()
 XButton1::F18
 	return
@@ -163,6 +136,38 @@ XButton2 Up::
 ;	Run "res\ScreenSnip"
 ;	return
 #if IsDefaultContext() and (iXB2Count == 1)
+z::
+	ResetGlobals()
+	MsgBox2(NarrateActiveWindow(), true)
+	return
+F1::
+	ResetGlobals()
+	MsgBox,
+	(
+Layer 1
+Z: Narrate active window
+F2: Reload Keyset_TM.ahk
+Left: Open Git client
+Right: Auto Move; hold XButton2 for Playground
+XButton1: Open C:\; hold XButton2 for Obsidian
+Wheel: Faster scrolling
+
+Layer 2
+Left: Move window right; hold XButton2 to open Oblivion
+Right: Move window right; hold XButton2 to close active window
+XButton1: Open Coding; hold XButton2 for Strands
+Wheel up/down: Minimize/close mouseover window
+
+Layer 3
+Left: Move window top-left; hold XButton2 to open Mod Organizer
+Right: Maximize window
+XButton1: Open terminal
+
+Layer 4
+Right: Close Chrome window
+XButton1: Send Space to Google Play Music
+	)
+	return
 LButton::
 	ResetGlobals()
 	if (GetKeyState("XButton2","P")) {
@@ -170,6 +175,10 @@ LButton::
 	} else {
 		RunTMMacroJs("openGitClient.js")
 	}
+	return
+F2::
+	ResetGlobals()
+	Reload
 	return
 RButton::
 	ResetGlobals()

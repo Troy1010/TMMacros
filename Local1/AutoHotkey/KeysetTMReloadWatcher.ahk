@@ -18,7 +18,6 @@ CheckReloadSignal:
 	}
 	if (sCurrentReloadSignal != sLastReloadSignal) {
 		sLastReloadSignal := sCurrentReloadSignal
-		SendLevel, 1
-		SendInput, ^+{F2}
+		Run, "C:\Program Files\AutoHotkey\AutoHotkey.exe" /restart "C:\TMLocal\Coding\AllLanguages\TMMacros\Local1\AutoHotkey\Keyset_TM.ahk"
 	}
 	return
