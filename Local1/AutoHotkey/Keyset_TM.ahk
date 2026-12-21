@@ -148,6 +148,7 @@ Layer 1
 Z: Narrate active window
 F2: Reload Keyset_TM.ahk
 S: Toggle Plexamp play/pause
+A: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
 Left: Open Git client
 Right: Auto Move; hold XButton2 for Playground
 XButton1: Open C:\; hold XButton2 for Obsidian
@@ -179,6 +180,20 @@ LButton::
 F2::
 	ResetGlobals()
 	Reload
+	return
+a::
+	ResetGlobals()
+	Run, explorer.exe shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App
+	WinWait, ahk_exe ChatGPT.exe,, 10
+	if (!ErrorLevel) {
+		WinActivate, ahk_exe ChatGPT.exe
+		WinWaitActive, ahk_exe ChatGPT.exe,, 10
+		if (!ErrorLevel) {
+			MoveAWinToSection(Constants.ScreenSectionEnum.TopLeft)
+		}
+	}
+	OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
+	RunTMMacroJs("openGitClient.js")
 	return
 s::
 	ResetGlobals()
