@@ -15,7 +15,7 @@ bScrollingFast := false
 fTimestamp := 0
 timestampSkypeMute = %A_TickCount% ; currently should be in SkypeMute, but idk how to refactor it
 bTypingToggle := false
-bDRGMouseZEnabled := true
+bDRGMicToggle := true
 ;-------Loop
 ;Loop
 ;{
@@ -329,8 +329,8 @@ F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
 XButton2::Space
 #if WinActive("Deep Rock Galactic")
 ^+m::
-	bDRGMouseZEnabled := !bDRGMouseZEnabled
-	if (bDRGMouseZEnabled) {
+	bDRGMicToggle := !bDRGMicToggle
+	if (bDRGMicToggle) {
 		SetTimer, WaiterDRGMouseZOff, off
 		SoundBeep, 1000, 150
 	} else {
@@ -338,7 +338,7 @@ XButton2::Space
 		SetTimer, WaiterDRGMouseZOff, -50
 	}
 	return
-#if WinActive("Deep Rock Galactic") and bDRGMouseZEnabled
+#if WinActive("Deep Rock Galactic") and bDRGMicToggle
 XButton1::z
 #if WinActive("Warhammer 40,000k: Darktide")
 F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
