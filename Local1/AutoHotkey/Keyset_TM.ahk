@@ -15,6 +15,7 @@ bScrollingFast := false
 fTimestamp := 0
 timestampSkypeMute = %A_TickCount% ; currently should be in SkypeMute, but idk how to refactor it
 bTypingToggle := false
+bDRGMouseZEnabled := true
 ;-------Loop
 ;Loop
 ;{
@@ -88,7 +89,7 @@ ResetGlobals() {
 	SetTimer, WaiterXB2, off
 }
 IsDefaultContext() {
-	return !WinActive("Heroes of the Storm") and !WinActive("Warhammer: Vermintide 2") and !WinActive("Path") and !WinActive("Factorio") and !WinActive("Risk") and !WinActive("Monster Hunter Rise") and !WinActive("Dragon Age: Origins") and !WinActive("Dragon Age II") and !WinActive("Oblivion") and !WinActive("Path of Exile") and !WinActive("BOKURA") and !WinActive("They Are Billions") and !WinActive("Check the error message :)") and !WinActive("FTL") and !WinActive("GTFO") and !WinActive("WWZ CLIENT") and !WinActive("League") and !WinActive("Last Epoch") and !WinActive("Path of Exile 2") and !WinActive("PortalWars2") and !WinActive("Age of Mythology: Retold")
+	return !WinActive("Heroes of the Storm") and !WinActive("Warhammer: Vermintide 2") and !WinActive("Path") and !WinActive("Factorio") and !WinActive("Risk") and !WinActive("Monster Hunter Rise") and !WinActive("Dragon Age: Origins") and !WinActive("Dragon Age II") and !WinActive("Oblivion") and !WinActive("Path of Exile") and !WinActive("BOKURA") and !WinActive("They Are Billions") and !WinActive("Check the error message :)") and !WinActive("FTL") and !WinActive("GTFO") and !WinActive("WWZ CLIENT") and !WinActive("League") and !WinActive("Last Epoch") and !WinActive("Path of Exile 2") and !WinActive("PortalWars2") and !WinActive("Age of Mythology: Retold") and !WinActive("Deep Rock Galactic")
 }
 OpenFolderAndMoveToSection(path, sectionEnumIndex) {
 	Run, Explorer %path%
@@ -108,6 +109,7 @@ WaiterXB2:
 	SetTimer, WaiterXB2, off
 	return
 ;-------Keyset
+^+z::MsgBox2(NarrateActiveWindow(), true)
 #if IsDefaultContext()
 MButton::WinTab()
 XButton1::F18
@@ -283,6 +285,19 @@ b::j
 F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
 #if WinActive("Age of Mythology: Retold")
 XButton2::Space
+#if WinActive("Deep Rock Galactic")
+^+m::
+	bDRGMouseZEnabled := !bDRGMouseZEnabled
+	if (bDRGMouseZEnabled) {
+		SoundBeep, 1000, 150
+	} else {
+		SoundBeep, 400, 150
+		Sleep, 100
+		SoundBeep, 400, 150
+	}
+	return
+#if WinActive("Deep Rock Galactic") and bDRGMouseZEnabled
+XButton1::z
 #if WinActive("Warhammer 40,000k: Darktide")
 F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
 XButton1::t
