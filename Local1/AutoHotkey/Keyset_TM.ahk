@@ -147,6 +147,7 @@ F1::
 Layer 1
 Z: Narrate active window
 F2: Reload Keyset_TM.ahk
+S: Toggle Plexamp play/pause
 Left: Open Git client
 Right: Auto Move; hold XButton2 for Playground
 XButton1: Open C:\; hold XButton2 for Obsidian
@@ -179,6 +180,10 @@ LButton::
 F2::
 	ResetGlobals()
 	Reload
+	return
+s::
+	ResetGlobals()
+	SendInput, {Media_Play_Pause}
 	return
 RButton::
 	ResetGlobals()
