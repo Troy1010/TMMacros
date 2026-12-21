@@ -108,6 +108,10 @@ WaiterXB2:
 	SoundPlay, res\26777__junggle__btn402_edited_quiet.wav
 	SetTimer, WaiterXB2, off
 	return
+WaiterDRGMouseZOff:
+	SoundBeep, 400, 150
+	SetTimer, WaiterDRGMouseZOff, off
+	return
 ;-------Keyset
 ^+z::MsgBox2(NarrateActiveWindow(), true)
 #if IsDefaultContext()
@@ -289,11 +293,11 @@ XButton2::Space
 ^+m::
 	bDRGMouseZEnabled := !bDRGMouseZEnabled
 	if (bDRGMouseZEnabled) {
+		SetTimer, WaiterDRGMouseZOff, off
 		SoundBeep, 1000, 150
 	} else {
 		SoundBeep, 400, 150
-		Sleep, 100
-		SoundBeep, 400, 150
+		SetTimer, WaiterDRGMouseZOff, -50
 	}
 	return
 #if WinActive("Deep Rock Galactic") and bDRGMouseZEnabled
