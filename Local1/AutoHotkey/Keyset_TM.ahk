@@ -166,7 +166,6 @@ XButton1: Open terminal
 
 Layer 4
 Right: Close Chrome window
-XButton1: Send Space to Google Play Music
 	)
 	return
 LButton::
@@ -292,7 +291,6 @@ XButton1 Up::
 	return
 #if IsDefaultContext() and (iXB2Count == 4)
 RButton::EasyResetMode(),CloseChromeWindow()
-XButton1::ResetGlobals(),ControlSend2(,"{space}","ahk_exe Google Play Music Desktop Player.exe")
 #if WinActive("Last Epoch")
 XButton2::l
 #if WinActive("BOKURA")
