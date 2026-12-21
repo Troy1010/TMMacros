@@ -14,6 +14,7 @@ iScrollCount := 0
 bScrollingFast := false
 fTimestamp := 0
 timestampSkypeMute = %A_TickCount% ; currently should be in SkypeMute, but idk how to refactor it
+bTypingToggle := false
 ;-------Loop
 ;Loop
 ;{
@@ -87,7 +88,7 @@ ResetGlobals() {
 	SetTimer, WaiterXB2, off
 }
 IsDefaultContext() {
-	return !WinActive("Heroes of the Storm") and !WinActive("Warhammer: Vermintide 2") and !WinActive("Path") and !WinActive("Factorio") and !WinActive("Risk") and !WinActive("Monster Hunter Rise") and !WinActive("Dragon Age: Origins") and !WinActive("Dragon Age II") and !WinActive("Oblivion") and !WinActive("Path of Exile") and !WinActive("BOKURA") and !WinActive("They Are Billions") and !WinActive("Check the error message :)") and !WinActive("FTL") and !WinActive("GTFO") and !WinActive("WWZ CLIENT")
+	return !WinActive("Heroes of the Storm") and !WinActive("Warhammer: Vermintide 2") and !WinActive("Path") and !WinActive("Factorio") and !WinActive("Risk") and !WinActive("Monster Hunter Rise") and !WinActive("Dragon Age: Origins") and !WinActive("Dragon Age II") and !WinActive("Oblivion") and !WinActive("Path of Exile") and !WinActive("BOKURA") and !WinActive("They Are Billions") and !WinActive("Check the error message :)") and !WinActive("FTL") and !WinActive("GTFO") and !WinActive("WWZ CLIENT") and !WinActive("League") and !WinActive("Last Epoch") and !WinActive("Path of Exile 2") and !WinActive("PortalWars2") and !WinActive("Age of Mythology: Retold")
 }
 OpenFolderAndMoveToSection(path, sectionEnumIndex) {
 	Run, Explorer %path%
@@ -126,9 +127,9 @@ XButton2::
 XButton2 Up::
 	SetTimer, WaiterXB2, off
 	return
-#+s::
-	Run "res\ScreenSnip"
-	return
+;#+s::
+;	Run "res\ScreenSnip"
+;	return
 #if IsDefaultContext() and (iXB2Count == 1)
 LButton::
 	ResetGlobals()
@@ -222,9 +223,9 @@ RButton::
 XButton1 Up::
 	ResetGlobals()
 	if (!GetKeyState("XButton2","P")) {
-		OpenFolderAndMoveToSection("C:\TMLocal\OblivionProject", Constants.ScreenSectionEnum.BotLeft)
+		OpenFolderAndMoveToSection("C:\TMLocal\Coding", Constants.ScreenSectionEnum.BotLeft)
 	} else {
-		OpenFolderAndMoveToSection("C:\TMLocal\Coding\AndroidStudio", Constants.ScreenSectionEnum.BotLeft)
+		OpenFolderAndMoveToSection("C:\TMLocal\Coding\AllLanguages\Strands", Constants.ScreenSectionEnum.BotLeft)
 	}
 	return
 WheelUp::EasyResetMode(),MinimizeMouseoverWindow()
@@ -246,6 +247,8 @@ XButton1 Up::
 #if IsDefaultContext() and (iXB2Count == 4)
 RButton::EasyResetMode(),CloseChromeWindow()
 XButton1::ResetGlobals(),ControlSend2(,"{space}","ahk_exe Google Play Music Desktop Player.exe")
+#if WinActive("Last Epoch")
+XButton2::l
 #if WinActive("BOKURA")
 v::Enter
 #if WinActive("Dungeon of the Endless")
@@ -255,7 +258,7 @@ v::Enter
 #if WinActive("Warhammer: Vermintide 2")
 #Include Vermintide.ahk
 #if WinActive("Path of Exile")
-#Include PoE.ahk
+#Include PoE2.ahk
 #if WinActive("They Are Billions")
 #Include TheyAreBillions.ahk
 #if WinActive("Oblivion")
@@ -276,13 +279,48 @@ v::Enter
 c::p
 v::Send { Enter }
 b::j
-#if WinActive("Darktide")
+#if WinActive("PortalWars2")
 F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
+#if WinActive("Age of Mythology: Retold")
+XButton2::Space
+#if WinActive("Warhammer 40,000k: Darktide")
+F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
+XButton1::t
 ;#if true
 ;#Include SkypeMute.ahk
+#if WinActive("PlateUp")
+v::p
+b::o
+space::p
+shift::o
+;^space::
+;	bTypingToggle := true
+;	return
+;!space::
+;	bTypingToggle := false
+;	return
+;space::
+;	if (bTypingToggle)
+;		Send { space }
+;	else
+;		Send { p }
+;	return
+;shift::
+;	if (bTypingToggle)
+;		Send { shift down }
+;	else
+;		Send { o }
+;	return
+;shift Up::
+;	if (bTypingToggle)
+;		Send { shift up }
+;	else
+;		Send { o }
+;	return
 #if (bDebug = true)
 F1::
-	MsgBox2("aaa")
+    MouseGetPos,,, vMouseoverWin
+	MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
 	return
 F2::
 	WinGetText, sText, A
@@ -290,8 +328,7 @@ F2::
 	Log("sText:" . sText)
 	return
 F3::
-    MouseGetPos,,, vMouseoverWin
-	MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
+	SnapAWinToSection(Constants.ScreenSectionEnum.Fullscreen)
 	return
 F4::
 	WinGetPos, X, Y, W, H, A
