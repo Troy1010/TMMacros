@@ -114,6 +114,7 @@ WaiterDRGMouseZOff:
 	return
 ;-------Keyset
 ^+z::MsgBox2(NarrateActiveWindow(), true)
+^+F2::Reload
 #if IsDefaultContext()
 ^+F1::
 	MsgBox,
