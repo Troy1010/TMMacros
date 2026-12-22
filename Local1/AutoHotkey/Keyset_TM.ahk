@@ -187,7 +187,6 @@ WaiterFirefoxCopyYouTubeTime:
 		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY + 160
 	CoordMode, Mouse, Screen
 	MouseMove, %iFirefoxYouTubeMenuClickX%, %iFirefoxYouTubeMenuClickY%, 0
-	Sleep, 1500
 	Click
 	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
@@ -248,6 +247,14 @@ WaiterFirefoxChooseMobile:
 	return
 WaiterFirefoxChoosePhone:
 	SendInput, f{Enter}
+	SetTimer, WaiterFirefoxCloseSentTab, -750
+	return
+WaiterFirefoxCloseSentTab:
+	if (WinActive("ahk_exe firefox.exe")) {
+		WinGetTitle, sFirefoxActiveTitle, A
+		if (InStr(sFirefoxActiveTitle, "YouTube"))
+			SendInput, ^w
+	}
 	return
 PlayNormalEnergy:
 	Gui, PlexampPlaylistPicker:Destroy
