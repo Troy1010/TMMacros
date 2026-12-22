@@ -112,6 +112,34 @@ ShowPlexampPlaylistPicker() {
 	Gui, PlexampPlaylistPicker:Add, Button, w230 h40 gPlayHighEnergy, Troy - High Energy
 	Gui, PlexampPlaylistPicker:Show, AutoSize Center
 }
+ShowDefaultContextKeysetHelp() {
+	MsgBox,
+	(
+F2: Layer 1: Reload Keyset_TM.ahk
+A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
+S: Layer 1: Toggle Plexamp play/pause
+D: Layer 1: Choose a Plexamp playlist
+F: Layer 1: Send YouTube video to phone (hover video first)
+Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
+Z: Layer 1: Narrate active window
+LButton:
+  Layer 1: Open Git client; hold XButton2 for help
+  Layer 2: Move window right; hold XButton2 to open Oblivion
+  Layer 3: Move window top-left; hold XButton2 to open Mod Organizer
+RButton:
+  Layer 1: Auto Move; hold XButton2 for Playground
+  Layer 2: Move window right; hold XButton2 to close active window
+  Layer 3: Maximize window
+  Layer 4: Close Chrome window
+Wheel:
+  Layer 1: Faster scrolling
+  Layer 2: Up minimizes; down closes mouseover window
+XButton1:
+  Layer 1: Open C:\; hold XButton2 for Obsidian
+  Layer 2: Open Coding; hold XButton2 for Strands
+  Layer 3: Open terminal
+	)
+}
 StartPlexampPlaylistPlayback(playlistID) {
 	global sPlexampPlaylistIDToPlay
 	global iPlexampWaitCount
@@ -347,35 +375,6 @@ f::
 	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
 	SetTimer, WaiterFirefoxCopyYouTubeTime, -150
 	return
-F1::
-	ResetGlobals()
-	MsgBox,
-	(
-F2: Layer 1: Reload Keyset_TM.ahk
-A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
-S: Layer 1: Toggle Plexamp play/pause
-D: Layer 1: Choose a Plexamp playlist
-F: Layer 1: Send YouTube video to phone (hover video first)
-Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
-Z: Layer 1: Narrate active window
-LButton:
-  Layer 1: Open Git client
-  Layer 2: Move window right; hold XButton2 to open Oblivion
-  Layer 3: Move window top-left; hold XButton2 to open Mod Organizer
-RButton:
-  Layer 1: Auto Move; hold XButton2 for Playground
-  Layer 2: Move window right; hold XButton2 to close active window
-  Layer 3: Maximize window
-  Layer 4: Close Chrome window
-Wheel:
-  Layer 1: Faster scrolling
-  Layer 2: Up minimizes; down closes mouseover window
-XButton1:
-  Layer 1: Open C:\; hold XButton2 for Obsidian
-  Layer 2: Open Coding; hold XButton2 for Strands
-  Layer 3: Open terminal
-	)
-	return
 NumpadAdd::
 	EasyResetMode()
 	if (!PlexampChangeVolume(5))
@@ -387,10 +386,11 @@ NumpadSub::
 		SoundBeep, 400, 150
 	return
 LButton::
-	ResetGlobals()
-	if (GetKeyState("XButton2","P")) {
-		MsgBox "Nothing is assigned for that key"
+	if (GetKeyState("XButton2", "P")) {
+		ResetGlobals()
+		ShowDefaultContextKeysetHelp()
 	} else {
+		ResetGlobals()
 		RunTMMacroJs("openGitClient.js")
 	}
 	return
