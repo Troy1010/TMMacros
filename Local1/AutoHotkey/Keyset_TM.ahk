@@ -18,6 +18,8 @@ bTypingToggle := false
 bDRGMicToggle := true
 sPlexampPlaylistIDToPlay := ""
 iPlexampWaitCount := 0
+sFirefoxYouTubeUrlToSend := ""
+iFirefoxYouTubeWaitCount := 0
 ;-------Loop
 ;Loop
 ;{
@@ -171,6 +173,46 @@ WaiterDRGMouseZOff:
 	SoundBeep, 400, 150
 	SetTimer, WaiterDRGMouseZOff, off
 	return
+WaiterFirefoxCopyYouTubeTime:
+	; YouTube's player menu starts with Loop, then Miniplayer and the copy-link items.
+	SendInput, {Home}{Down 3}{Enter}
+	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
+	return
+WaiterFirefoxCheckYouTubeClipboard:
+	if ((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t=")) {
+		sFirefoxYouTubeUrlToSend := Clipboard
+		SendInput, ^l
+		SendInput, ^v
+		SendInput, !{Enter}
+		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -1000
+		return
+	}
+	iFirefoxYouTubeWaitCount += 1
+	if (iFirefoxYouTubeWaitCount >= 10) {
+		iFirefoxYouTubeWaitCount := 0
+		SoundBeep, 400, 150
+		return
+	}
+	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
+	return
+WaiterFirefoxOpenSendToMobileMenu:
+	; Move keyboard focus from the location bar back to the active tab.
+	SendInput, ^l
+	SendInput, +{Tab}
+	SendInput, +{Tab}
+	SendInput, +{Tab}
+	SendInput, +{Tab}
+	SendInput, +{F10}
+	SetTimer, WaiterFirefoxChooseMobile, -200
+	return
+WaiterFirefoxChooseMobile:
+	; The tab menu's access key opens Send to Mobile; the submenu has the phone shown by Firefox.
+	SendInput, n
+	SetTimer, WaiterFirefoxChoosePhone, -150
+	return
+WaiterFirefoxChoosePhone:
+	SendInput, f{Enter}
+	return
 PlayNormalEnergy:
 	Gui, PlexampPlaylistPicker:Destroy
 	StartPlexampPlaylistPlayback("332666")
@@ -227,6 +269,22 @@ z::
 	ResetGlobals()
 	MsgBox2(NarrateActiveWindow(), true)
 	return
+f::
+	ResetGlobals()
+	if (!WinActive("ahk_exe firefox.exe")) {
+		SoundBeep, 400, 150
+		return
+	}
+	WinGetTitle, sFirefoxActiveTitle, A
+	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
+		SoundBeep, 400, 150
+		return
+	}
+	Clipboard := ""
+	iFirefoxYouTubeWaitCount := 0
+	Click, Right
+	SetTimer, WaiterFirefoxCopyYouTubeTime, -150
+	return
 F1::
 	ResetGlobals()
 	MsgBox,
@@ -235,6 +293,7 @@ F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
+F: Layer 1: Send YouTube video to phone (hover video first)
 Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
 Z: Layer 1: Narrate active window
 LButton:
