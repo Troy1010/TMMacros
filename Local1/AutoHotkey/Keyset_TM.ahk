@@ -127,7 +127,7 @@ LButton:
   Layer 2: Move window right; hold XButton2 to open Oblivion
   Layer 3: Move window top-left; hold XButton2 to open Mod Organizer
 RButton:
-  Layer 1: Auto Move; hold XButton2 for Playground
+  Layer 1: Auto Move; hold XButton2 to open ChatGPT Chrome app
   Layer 2: Move window right; hold XButton2 to close active window
   Layer 3: Maximize window
   Layer 4: Close Chrome window
@@ -419,10 +419,14 @@ s::
 RButton::
 	ResetGlobals()
 	if (GetKeyState("XButton2","P")) {
-		;MsgBox Playground Open
-		;RunTMMacroPy("playground.pyw")
-		RunTMMacroJs("playground.js")
-		;MsgBox Playground Close
+		Run, %A_AppData%\Microsoft\Windows\Start Menu\Programs\Chrome Apps\ChatGPT.lnk
+		WinWait, ChatGPT ahk_exe chrome.exe,, 10
+		if (!ErrorLevel) {
+			WinActivate, ChatGPT ahk_exe chrome.exe
+			WinWaitActive, ChatGPT ahk_exe chrome.exe,, 10
+			if (!ErrorLevel)
+				MoveAWinToSection(Constants.ScreenSectionEnum.Left)
+		}
 	} else {
 		;RunTMMacroPy("auto_move.pyw")
 		RunTMMacroJs("autoMove.js")
