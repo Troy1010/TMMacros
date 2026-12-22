@@ -202,30 +202,27 @@ F1::
 	ResetGlobals()
 	MsgBox,
 	(
-Layer 1
-D: Choose a Plexamp playlist
-Z: Narrate active window
-F2: Reload Keyset_TM.ahk
-S: Toggle Plexamp play/pause
-A: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
-Left: Open Git client
-Right: Auto Move; hold XButton2 for Playground
-XButton1: Open C:\; hold XButton2 for Obsidian
-Wheel: Faster scrolling
-
-Layer 2
-Left: Move window right; hold XButton2 to open Oblivion
-Right: Move window right; hold XButton2 to close active window
-XButton1: Open Coding; hold XButton2 for Strands
-Wheel up/down: Minimize/close mouseover window
-
-Layer 3
-Left: Move window top-left; hold XButton2 to open Mod Organizer
-Right: Maximize window
-XButton1: Open terminal
-
-Layer 4
-Right: Close Chrome window
+F2: Layer 1: Reload Keyset_TM.ahk
+A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
+S: Layer 1: Toggle Plexamp play/pause
+D: Layer 1: Choose a Plexamp playlist
+Z: Layer 1: Narrate active window
+LButton:
+  Layer 1: Open Git client
+  Layer 2: Move window right; hold XButton2 to open Oblivion
+  Layer 3: Move window top-left; hold XButton2 to open Mod Organizer
+RButton:
+  Layer 1: Auto Move; hold XButton2 for Playground
+  Layer 2: Move window right; hold XButton2 to close active window
+  Layer 3: Maximize window
+  Layer 4: Close Chrome window
+Wheel:
+  Layer 1: Faster scrolling
+  Layer 2: Up minimizes; down closes mouseover window
+XButton1:
+  Layer 1: Open C:\; hold XButton2 for Obsidian
+  Layer 2: Open Coding; hold XButton2 for Strands
+  Layer 3: Open terminal
 	)
 	return
 LButton::
