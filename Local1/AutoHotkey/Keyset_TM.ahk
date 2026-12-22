@@ -20,6 +20,9 @@ sPlexampPlaylistIDToPlay := ""
 iPlexampWaitCount := 0
 sFirefoxYouTubeUrlToSend := ""
 iFirefoxYouTubeWaitCount := 0
+iFirefoxYouTubePointerX := 0
+iFirefoxYouTubePointerY := 0
+sFirefoxOldMouseCoordMode := ""
 ;-------Loop
 ;Loop
 ;{
@@ -174,8 +177,18 @@ WaiterDRGMouseZOff:
 	SetTimer, WaiterDRGMouseZOff, off
 	return
 WaiterFirefoxCopyYouTubeTime:
-	; YouTube's player menu starts with Loop, then Miniplayer and the copy-link items.
-	SendInput, {Home}{Down 3}{Enter}
+	; Click the fourth YouTube player-menu row: Copy video URL at current time.
+	iFirefoxYouTubeMenuClickX := iFirefoxYouTubePointerX + 100
+	if (iFirefoxYouTubeMenuClickX > A_ScreenWidth - 25)
+		iFirefoxYouTubeMenuClickX := iFirefoxYouTubePointerX - 100
+	if (iFirefoxYouTubePointerY > A_ScreenHeight - 320)
+		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY - 170
+	else
+		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY + 126
+	CoordMode, Mouse, Screen
+	MouseMove, %iFirefoxYouTubeMenuClickX%, %iFirefoxYouTubeMenuClickY%, 0
+	Click
+	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
 	return
 WaiterFirefoxCheckYouTubeClipboard:
@@ -282,7 +295,11 @@ f::
 	}
 	Clipboard := ""
 	iFirefoxYouTubeWaitCount := 0
+	sFirefoxOldMouseCoordMode := A_CoordModeMouse
+	CoordMode, Mouse, Screen
+	MouseGetPos, iFirefoxYouTubePointerX, iFirefoxYouTubePointerY
 	Click, Right
+	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
 	SetTimer, WaiterFirefoxCopyYouTubeTime, -150
 	return
 F1::
