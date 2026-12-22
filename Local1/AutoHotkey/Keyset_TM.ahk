@@ -161,6 +161,9 @@ PlexampChangeVolume(iChange) {
 		return false
 	}
 }
+ShowFirefoxYouTubeFailure(sMessage) {
+	MsgBox, 48, YouTube to phone stopped, %sMessage%
+}
 ;-------Labels
 WaiterScroll_XB1Context:
 	fScrollFastTimer := 0
@@ -205,7 +208,7 @@ WaiterFirefoxCheckYouTubeClipboard:
 		SendInput, ^c
 		Sleep, 200
 		if (!((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t="))) {
-			SoundBeep, 400, 150
+			ShowFirefoxYouTubeFailure("Paste verification failed. The address bar did not contain a timestamped YouTube URL, so no new tab was opened.")
 			return
 		}
 		SendInput, !{Enter}
@@ -215,7 +218,7 @@ WaiterFirefoxCheckYouTubeClipboard:
 	iFirefoxYouTubeWaitCount += 1
 	if (iFirefoxYouTubeWaitCount >= 10) {
 		iFirefoxYouTubeWaitCount := 0
-		SoundBeep, 400, 150
+		ShowFirefoxYouTubeFailure("Copy step failed. The clipboard did not contain a YouTube URL with a time marker after clicking the player menu.")
 		return
 	}
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
@@ -227,7 +230,7 @@ WaiterFirefoxMuteYouTubeTab:
 WaiterFirefoxOpenSendToMobileMenu:
 	WinGetTitle, sFirefoxActiveTitle, A
 	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
-		SoundBeep, 400, 150
+		ShowFirefoxYouTubeFailure("New-tab load check failed. The active Firefox tab was not a YouTube page, so the script stopped before opening the Send to Mobile menu.")
 		return
 	}
 	; Focus the address bar, then tab backward to Firefox's active tab.
@@ -254,11 +257,15 @@ WaiterFirefoxChoosePhone:
 	SetTimer, WaiterFirefoxCloseSentTab, -750
 	return
 WaiterFirefoxCloseSentTab:
-	if (WinActive("ahk_exe firefox.exe")) {
-		WinGetTitle, sFirefoxActiveTitle, A
-		if (InStr(sFirefoxActiveTitle, "YouTube"))
-			SendInput, ^w
+	if (!WinActive("ahk_exe firefox.exe")) {
+		ShowFirefoxYouTubeFailure("Send/close step failed. Firefox was no longer active, so the temporary tab was left open.")
+		return
 	}
+	WinGetTitle, sFirefoxActiveTitle, A
+	if (InStr(sFirefoxActiveTitle, "YouTube"))
+		SendInput, ^w
+	else
+		ShowFirefoxYouTubeFailure("Send/close step failed. The active tab was no longer YouTube, so the script left it open. The Send to Mobile menu may not have received focus.")
 	return
 PlayNormalEnergy:
 	Gui, PlexampPlaylistPicker:Destroy
@@ -319,12 +326,12 @@ z::
 f::
 	ResetGlobals()
 	if (!WinActive("ahk_exe firefox.exe")) {
-		SoundBeep, 400, 150
+		ShowFirefoxYouTubeFailure("Start check failed. Firefox was not the active window.")
 		return
 	}
 	WinGetTitle, sFirefoxActiveTitle, A
 	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
-		SoundBeep, 400, 150
+		ShowFirefoxYouTubeFailure("Start check failed. The active Firefox tab title did not contain YouTube.")
 		return
 	}
 	Clipboard := ""
