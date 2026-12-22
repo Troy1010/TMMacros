@@ -16,6 +16,8 @@ fTimestamp := 0
 timestampSkypeMute = %A_TickCount% ; currently should be in SkypeMute, but idk how to refactor it
 bTypingToggle := false
 bDRGMicToggle := true
+sPlexampPlaylistIDToPlay := ""
+iPlexampWaitCount := 0
 ;-------Loop
 ;Loop
 ;{
@@ -97,6 +99,35 @@ OpenFolderAndMoveToSection(path, sectionEnumIndex) {
 	WaitUntilWinTextActive(path, vIgnorablePID)
 	MoveAWinToSection(sectionEnumIndex)
 }
+ShowPlexampPlaylistPicker() {
+	Gui, PlexampPlaylistPicker:Destroy
+	Gui, PlexampPlaylistPicker:New, +AlwaysOnTop +ToolWindow -MaximizeBox -MinimizeBox, Play a Plexamp playlist
+	Gui, PlexampPlaylistPicker:Add, Button, w230 h40 gPlayNormalEnergy, Troy - Normal Energy
+	Gui, PlexampPlaylistPicker:Add, Button, w230 h40 gPlayHighEnergy, Troy - High Energy
+	Gui, PlexampPlaylistPicker:Show, AutoSize Center
+}
+StartPlexampPlaylistPlayback(playlistID) {
+	global sPlexampPlaylistIDToPlay
+	global iPlexampWaitCount
+	sPlexampPlaylistIDToPlay := playlistID
+	iPlexampWaitCount := 0
+	IfWinNotExist, ahk_exe Plexamp.exe
+		Run, "C:\Users\troys\AppData\Local\Plexamp\Plexamp.exe"
+	SetTimer, WaiterPlexampApi, -250
+	return
+}
+PlexampCreatePlaylistQueue(playlistID) {
+	sUrl := "http://127.0.0.1:32500/player/playback/createPlayQueue?playlistID=" . playlistID . "&type=audio&shuffle=0&commandID=" . A_TickCount
+	try {
+		oRequest := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+		oRequest.SetTimeouts(1000, 1000, 1500, 2000)
+		oRequest.Open("GET", sUrl, false)
+		oRequest.Send()
+		return oRequest.Status == 200
+	} catch e {
+		return false
+	}
+}
 ;-------Labels
 WaiterScroll_XB1Context:
 	fScrollFastTimer := 0
@@ -111,6 +142,29 @@ WaiterXB2:
 WaiterDRGMouseZOff:
 	SoundBeep, 400, 150
 	SetTimer, WaiterDRGMouseZOff, off
+	return
+PlayNormalEnergy:
+	Gui, PlexampPlaylistPicker:Destroy
+	StartPlexampPlaylistPlayback("332666")
+	return
+PlayHighEnergy:
+	Gui, PlexampPlaylistPicker:Destroy
+	StartPlexampPlaylistPlayback("242137")
+	return
+WaiterPlexampApi:
+	if (PlexampCreatePlaylistQueue(sPlexampPlaylistIDToPlay)) {
+		sPlexampPlaylistIDToPlay := ""
+		SetTimer, WaiterPlexampApi, off
+		return
+	}
+	iPlexampWaitCount += 1
+	if (iPlexampWaitCount > 40) {
+		sPlexampPlaylistIDToPlay := ""
+		SetTimer, WaiterPlexampApi, off
+		SoundBeep, 400, 150
+		return
+	}
+	SetTimer, WaiterPlexampApi, -250
 	return
 ;-------Keyset
 #if IsDefaultContext()
@@ -136,6 +190,10 @@ XButton2 Up::
 ;	Run "res\ScreenSnip"
 ;	return
 #if IsDefaultContext() and (iXB2Count == 1)
+d::
+	ResetGlobals()
+	ShowPlexampPlaylistPicker()
+	return
 z::
 	ResetGlobals()
 	MsgBox2(NarrateActiveWindow(), true)
@@ -145,6 +203,7 @@ F1::
 	MsgBox,
 	(
 Layer 1
+D: Choose a Plexamp playlist
 Z: Narrate active window
 F2: Reload Keyset_TM.ahk
 S: Toggle Plexamp play/pause
