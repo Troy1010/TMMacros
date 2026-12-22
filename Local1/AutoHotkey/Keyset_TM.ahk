@@ -227,14 +227,18 @@ WaiterFirefoxOpenSendToMobileMenu:
 		SoundBeep, 400, 150
 		return
 	}
-	; Alt+Enter makes this the newest tab, at the right edge of the tab strip.
-	WinGetPos, iFirefoxWindowX, iFirefoxWindowY, iFirefoxWindowW, iFirefoxWindowH, A
-	iFirefoxTabContextX := iFirefoxWindowX + iFirefoxWindowW - 280
-	iFirefoxTabContextY := iFirefoxWindowY + 18
-	sFirefoxOldMouseCoordMode := A_CoordModeMouse
-	CoordMode, Mouse, Screen
-	Click, %iFirefoxTabContextX%, %iFirefoxTabContextY%, Right
-	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
+	; Focus the address bar, then tab backward to Firefox's active tab.
+	SendInput, ^l
+	Sleep, 250
+	SendInput, +{Tab}
+	Sleep, 100
+	SendInput, +{Tab}
+	Sleep, 100
+	SendInput, +{Tab}
+	Sleep, 100
+	SendInput, +{Tab}
+	Sleep, 150
+	SendInput, +{F10}
 	SetTimer, WaiterFirefoxChooseMobile, -200
 	return
 WaiterFirefoxChooseMobile:
