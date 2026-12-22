@@ -20,6 +20,7 @@ sPlexampPlaylistIDToPlay := ""
 iPlexampWaitCount := 0
 sFirefoxYouTubeUrlToSend := ""
 iFirefoxYouTubeWaitCount := 0
+iFirefoxYouTubeLoadWaitCount := 0
 iFirefoxYouTubePointerX := 0
 iFirefoxYouTubePointerY := 0
 sFirefoxOldMouseCoordMode := ""
@@ -225,12 +226,18 @@ WaiterFirefoxCheckYouTubeClipboard:
 	return
 WaiterFirefoxMuteYouTubeTab:
 	SendInput, ^m
-	SetTimer, WaiterFirefoxOpenSendToMobileMenu, -1900
+	iFirefoxYouTubeLoadWaitCount := 0
+	SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
 	return
 WaiterFirefoxOpenSendToMobileMenu:
 	WinGetTitle, sFirefoxActiveTitle, A
 	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
-		ShowFirefoxYouTubeFailure("New-tab load check failed. The active Firefox tab was not a YouTube page, so the script stopped before opening the Send to Mobile menu.")
+		iFirefoxYouTubeLoadWaitCount += 1
+		if (iFirefoxYouTubeLoadWaitCount >= 40) {
+			ShowFirefoxYouTubeFailure("New-tab load check failed. The active Firefox tab title did not show YouTube within 10 seconds, so the script stopped before opening the Send to Mobile menu.")
+			return
+		}
+		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
 		return
 	}
 	; Focus the address bar, then tab backward to Firefox's active tab.
