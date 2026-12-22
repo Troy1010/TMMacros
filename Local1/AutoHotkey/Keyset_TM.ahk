@@ -183,6 +183,7 @@ WaiterPlexampApi:
 	if (PlexampCreatePlaylistQueue(sPlexampPlaylistIDToPlay)) {
 		sPlexampPlaylistIDToPlay := ""
 		SetTimer, WaiterPlexampApi, off
+		WinMinimize, ahk_exe Plexamp.exe
 		return
 	}
 	iPlexampWaitCount += 1
