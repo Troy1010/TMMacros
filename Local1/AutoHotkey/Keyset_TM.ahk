@@ -210,7 +210,7 @@ WaiterFirefoxCheckYouTubeClipboard:
 			return
 		}
 		SendInput, !{Enter}
-		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -1000
+		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -2000
 		return
 	}
 	iFirefoxYouTubeWaitCount += 1
