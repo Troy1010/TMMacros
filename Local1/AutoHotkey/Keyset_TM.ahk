@@ -213,7 +213,8 @@ WaiterFirefoxCheckYouTubeClipboard:
 			return
 		}
 		SendInput, !{Enter}
-		SetTimer, WaiterFirefoxMuteYouTubeTab, -100
+		iFirefoxYouTubeLoadWaitCount := 0
+		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
 		return
 	}
 	iFirefoxYouTubeWaitCount += 1
@@ -223,11 +224,6 @@ WaiterFirefoxCheckYouTubeClipboard:
 		return
 	}
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
-	return
-WaiterFirefoxMuteYouTubeTab:
-	SendInput, ^m
-	iFirefoxYouTubeLoadWaitCount := 0
-	SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
 	return
 WaiterFirefoxOpenSendToMobileMenu:
 	WinGetTitle, sFirefoxActiveTitle, A
@@ -240,6 +236,7 @@ WaiterFirefoxOpenSendToMobileMenu:
 		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
 		return
 	}
+	SendInput, ^m
 	; Focus the address bar, then tab backward to Firefox's active tab.
 	SendInput, ^l
 	Sleep, 250
