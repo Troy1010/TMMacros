@@ -18,6 +18,12 @@ bTypingToggle := false
 bDRGMicToggle := true
 sPlexampPlaylistIDToPlay := ""
 iPlexampWaitCount := 0
+sFirefoxYouTubeUrlToSend := ""
+iFirefoxYouTubeWaitCount := 0
+iFirefoxYouTubeLoadWaitCount := 0
+iFirefoxYouTubePointerX := 0
+iFirefoxYouTubePointerY := 0
+sFirefoxOldMouseCoordMode := ""
 ;-------Loop
 ;Loop
 ;{
@@ -156,6 +162,9 @@ PlexampChangeVolume(iChange) {
 		return false
 	}
 }
+ShowFirefoxYouTubeFailure(sMessage) {
+	MsgBox, 48, YouTube to phone stopped, %sMessage%
+}
 ;-------Labels
 WaiterScroll_XB1Context:
 	fScrollFastTimer := 0
@@ -171,6 +180,97 @@ WaiterDRGMouseZOff:
 	SoundBeep, 400, 150
 	SetTimer, WaiterDRGMouseZOff, off
 	return
+WaiterFirefoxCopyYouTubeTime:
+	; Click the fourth YouTube player-menu row: Copy video URL at current time.
+	iFirefoxYouTubeMenuClickX := iFirefoxYouTubePointerX + 100
+	if (iFirefoxYouTubeMenuClickX > A_ScreenWidth - 25)
+		iFirefoxYouTubeMenuClickX := iFirefoxYouTubePointerX - 100
+	if (iFirefoxYouTubePointerY > A_ScreenHeight - 320)
+		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY - 138
+	else
+		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY + 160
+	CoordMode, Mouse, Screen
+	MouseMove, %iFirefoxYouTubeMenuClickX%, %iFirefoxYouTubeMenuClickY%, 0
+	Click
+	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
+	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
+	return
+WaiterFirefoxCheckYouTubeClipboard:
+	if ((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t=")) {
+		sFirefoxYouTubeUrlToSend := Clipboard
+		Clipboard := sFirefoxYouTubeUrlToSend
+		SendInput, ^l
+		Sleep, 100
+		SendInput, ^a
+		SendInput, ^v
+		Sleep, 400
+		Clipboard := ""
+		SendInput, ^a
+		SendInput, ^c
+		Sleep, 200
+		if (!((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t="))) {
+			ShowFirefoxYouTubeFailure("Paste verification failed. The address bar did not contain a timestamped YouTube URL, so no new tab was opened.")
+			return
+		}
+		SendInput, !{Enter}
+		iFirefoxYouTubeLoadWaitCount := 0
+		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
+		return
+	}
+	iFirefoxYouTubeWaitCount += 1
+	if (iFirefoxYouTubeWaitCount >= 10) {
+		iFirefoxYouTubeWaitCount := 0
+		ShowFirefoxYouTubeFailure("Copy step failed. The clipboard did not contain a YouTube URL with a time marker after clicking the player menu.")
+		return
+	}
+	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
+	return
+WaiterFirefoxOpenSendToMobileMenu:
+	WinGetTitle, sFirefoxActiveTitle, A
+	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
+		iFirefoxYouTubeLoadWaitCount += 1
+		if (iFirefoxYouTubeLoadWaitCount >= 40) {
+			ShowFirefoxYouTubeFailure("New-tab load check failed. The active Firefox tab title did not show YouTube within 10 seconds, so the script stopped before opening the Send to Mobile menu.")
+			return
+		}
+		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -250
+		return
+	}
+	SendInput, ^m
+	; Focus the address bar, then tab backward to Firefox's active tab.
+	SendInput, ^l
+	Sleep, 250
+	SendInput, +{Tab}
+	Sleep, 100
+	SendInput, +{Tab}
+	Sleep, 100
+	SendInput, +{Tab}
+	Sleep, 100
+	SendInput, +{Tab}
+	Sleep, 150
+	SendInput, +{F10}
+	SetTimer, WaiterFirefoxChooseMobile, -200
+	return
+WaiterFirefoxChooseMobile:
+	; The tab menu's access key opens Send to Mobile; the submenu has the phone shown by Firefox.
+	SendInput, n
+	SetTimer, WaiterFirefoxChoosePhone, -150
+	return
+WaiterFirefoxChoosePhone:
+	SendInput, f{Enter}
+	SetTimer, WaiterFirefoxCloseSentTab, -750
+	return
+WaiterFirefoxCloseSentTab:
+	if (!WinActive("ahk_exe firefox.exe")) {
+		ShowFirefoxYouTubeFailure("Send/close step failed. Firefox was no longer active, so the temporary tab was left open.")
+		return
+	}
+	WinGetTitle, sFirefoxActiveTitle, A
+	if (InStr(sFirefoxActiveTitle, "YouTube"))
+		SendInput, ^w
+	else
+		ShowFirefoxYouTubeFailure("Send/close step failed. The active tab was no longer YouTube, so the script left it open. The Send to Mobile menu may not have received focus.")
+	return
 PlayNormalEnergy:
 	Gui, PlexampPlaylistPicker:Destroy
 	StartPlexampPlaylistPlayback("332666")
@@ -183,6 +283,7 @@ WaiterPlexampApi:
 	if (PlexampCreatePlaylistQueue(sPlexampPlaylistIDToPlay)) {
 		sPlexampPlaylistIDToPlay := ""
 		SetTimer, WaiterPlexampApi, off
+		WinMinimize, ahk_exe Plexamp.exe
 		return
 	}
 	iPlexampWaitCount += 1
@@ -226,6 +327,26 @@ z::
 	ResetGlobals()
 	MsgBox2(NarrateActiveWindow(), true)
 	return
+f::
+	ResetGlobals()
+	if (!WinActive("ahk_exe firefox.exe")) {
+		ShowFirefoxYouTubeFailure("Start check failed. Firefox was not the active window.")
+		return
+	}
+	WinGetTitle, sFirefoxActiveTitle, A
+	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
+		ShowFirefoxYouTubeFailure("Start check failed. The active Firefox tab title did not contain YouTube.")
+		return
+	}
+	Clipboard := ""
+	iFirefoxYouTubeWaitCount := 0
+	sFirefoxOldMouseCoordMode := A_CoordModeMouse
+	CoordMode, Mouse, Screen
+	MouseGetPos, iFirefoxYouTubePointerX, iFirefoxYouTubePointerY
+	Click, Right
+	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
+	SetTimer, WaiterFirefoxCopyYouTubeTime, -150
+	return
 F1::
 	ResetGlobals()
 	MsgBox,
@@ -234,6 +355,7 @@ F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
+F: Layer 1: Send YouTube video to phone (hover video first)
 Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
 Z: Layer 1: Narrate active window
 LButton:
