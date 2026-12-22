@@ -222,13 +222,19 @@ WaiterFirefoxCheckYouTubeClipboard:
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
 	return
 WaiterFirefoxOpenSendToMobileMenu:
-	; Move keyboard focus from the location bar back to the active tab.
-	SendInput, ^l
-	SendInput, +{Tab}
-	SendInput, +{Tab}
-	SendInput, +{Tab}
-	SendInput, +{Tab}
-	SendInput, +{F10}
+	WinGetTitle, sFirefoxActiveTitle, A
+	if (!InStr(sFirefoxActiveTitle, "YouTube")) {
+		SoundBeep, 400, 150
+		return
+	}
+	; Alt+Enter makes this the newest tab, at the right edge of the tab strip.
+	WinGetPos, iFirefoxWindowX, iFirefoxWindowY, iFirefoxWindowW, iFirefoxWindowH, A
+	iFirefoxTabContextX := iFirefoxWindowX + iFirefoxWindowW - 280
+	iFirefoxTabContextY := iFirefoxWindowY + 18
+	sFirefoxOldMouseCoordMode := A_CoordModeMouse
+	CoordMode, Mouse, Screen
+	Click, %iFirefoxTabContextX%, %iFirefoxTabContextY%, Right
+	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
 	SetTimer, WaiterFirefoxChooseMobile, -200
 	return
 WaiterFirefoxChooseMobile:
