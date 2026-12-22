@@ -182,11 +182,12 @@ WaiterFirefoxCopyYouTubeTime:
 	if (iFirefoxYouTubeMenuClickX > A_ScreenWidth - 25)
 		iFirefoxYouTubeMenuClickX := iFirefoxYouTubePointerX - 100
 	if (iFirefoxYouTubePointerY > A_ScreenHeight - 320)
-		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY - 170
+		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY - 138
 	else
-		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY + 126
+		iFirefoxYouTubeMenuClickY := iFirefoxYouTubePointerY + 160
 	CoordMode, Mouse, Screen
 	MouseMove, %iFirefoxYouTubeMenuClickX%, %iFirefoxYouTubeMenuClickY%, 0
+	Sleep, 1500
 	Click
 	CoordMode, Mouse, %sFirefoxOldMouseCoordMode%
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
@@ -195,7 +196,8 @@ WaiterFirefoxCheckYouTubeClipboard:
 	if ((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t=")) {
 		sFirefoxYouTubeUrlToSend := Clipboard
 		SendInput, ^l
-		SendInput, ^v
+		SendInput, {Text}%sFirefoxYouTubeUrlToSend%
+		Sleep, 250
 		SendInput, !{Enter}
 		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -1000
 		return
