@@ -128,6 +128,34 @@ PlexampCreatePlaylistQueue(playlistID) {
 		return false
 	}
 }
+PlexampChangeVolume(iChange) {
+	try {
+		oTimelineRequest := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+		oTimelineRequest.SetTimeouts(1000, 1000, 1500, 2000)
+		oTimelineRequest.Open("GET", "http://127.0.0.1:32500/player/timeline/poll?commandID=" . A_TickCount, false)
+		oTimelineRequest.Send()
+		if (oTimelineRequest.Status != 200)
+			return false
+		oTimelineXml := ComObjCreate("MSXML2.DOMDocument.6.0")
+		oTimelineXml.async := false
+		if (!oTimelineXml.loadXML(oTimelineRequest.ResponseText))
+			return false
+		oMusicTimeline := oTimelineXml.selectSingleNode("/MediaContainer/Timeline[@type='music']")
+		if (!IsObject(oMusicTimeline))
+			return false
+		iVolume := oMusicTimeline.getAttribute("volume")
+		if (iVolume = "")
+			return false
+		iVolume := Min(100, Max(0, iVolume + iChange))
+		oVolumeRequest := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+		oVolumeRequest.SetTimeouts(1000, 1000, 1500, 2000)
+		oVolumeRequest.Open("GET", "http://127.0.0.1:32500/player/playback/setParameters?volume=" . iVolume . "&commandID=" . A_TickCount . "&type=music", false)
+		oVolumeRequest.Send()
+		return oVolumeRequest.Status == 200
+	} catch e {
+		return false
+	}
+}
 ;-------Labels
 WaiterScroll_XB1Context:
 	fScrollFastTimer := 0
@@ -206,6 +234,7 @@ F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
++/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
 Z: Layer 1: Narrate active window
 LButton:
   Layer 1: Open Git client
@@ -224,6 +253,26 @@ XButton1:
   Layer 2: Open Coding; hold XButton2 for Strands
   Layer 3: Open terminal
 	)
+	return
++=::
+	EasyResetMode()
+	if (!PlexampChangeVolume(5))
+		SoundBeep, 400, 150
+	return
+-::
+	EasyResetMode()
+	if (!PlexampChangeVolume(-5))
+		SoundBeep, 400, 150
+	return
+NumpadAdd::
+	EasyResetMode()
+	if (!PlexampChangeVolume(5))
+		SoundBeep, 400, 150
+	return
+NumpadSub::
+	EasyResetMode()
+	if (!PlexampChangeVolume(-5))
+		SoundBeep, 400, 150
 	return
 LButton::
 	ResetGlobals()
