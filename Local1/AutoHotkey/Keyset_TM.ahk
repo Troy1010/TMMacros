@@ -234,7 +234,7 @@ F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
-+/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
+Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
 Z: Layer 1: Narrate active window
 LButton:
   Layer 1: Open Git client
@@ -253,16 +253,6 @@ XButton1:
   Layer 2: Open Coding; hold XButton2 for Strands
   Layer 3: Open terminal
 	)
-	return
-+=::
-	EasyResetMode()
-	if (!PlexampChangeVolume(5))
-		SoundBeep, 400, 150
-	return
--::
-	EasyResetMode()
-	if (!PlexampChangeVolume(-5))
-		SoundBeep, 400, 150
 	return
 NumpadAdd::
 	EasyResetMode()
