@@ -209,7 +209,7 @@ WaiterFirefoxCheckYouTubeClipboard:
 			return
 		}
 		SendInput, !{Enter}
-		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -2000
+		SetTimer, WaiterFirefoxMuteYouTubeTab, -100
 		return
 	}
 	iFirefoxYouTubeWaitCount += 1
@@ -219,6 +219,10 @@ WaiterFirefoxCheckYouTubeClipboard:
 		return
 	}
 	SetTimer, WaiterFirefoxCheckYouTubeClipboard, -200
+	return
+WaiterFirefoxMuteYouTubeTab:
+	SendInput, ^m
+	SetTimer, WaiterFirefoxOpenSendToMobileMenu, -1900
 	return
 WaiterFirefoxOpenSendToMobileMenu:
 	WinGetTitle, sFirefoxActiveTitle, A
