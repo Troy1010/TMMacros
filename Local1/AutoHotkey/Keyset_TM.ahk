@@ -195,9 +195,20 @@ WaiterFirefoxCopyYouTubeTime:
 WaiterFirefoxCheckYouTubeClipboard:
 	if ((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t=")) {
 		sFirefoxYouTubeUrlToSend := Clipboard
+		Clipboard := sFirefoxYouTubeUrlToSend
 		SendInput, ^l
-		SendInput, {Text}%sFirefoxYouTubeUrlToSend%
-		Sleep, 250
+		Sleep, 100
+		SendInput, ^a
+		SendInput, ^v
+		Sleep, 400
+		Clipboard := ""
+		SendInput, ^a
+		SendInput, ^c
+		Sleep, 200
+		if (!((InStr(Clipboard, "youtube.com") or InStr(Clipboard, "youtu.be")) and RegExMatch(Clipboard, "[?&]t="))) {
+			SoundBeep, 400, 150
+			return
+		}
 		SendInput, !{Enter}
 		SetTimer, WaiterFirefoxOpenSendToMobileMenu, -1000
 		return
