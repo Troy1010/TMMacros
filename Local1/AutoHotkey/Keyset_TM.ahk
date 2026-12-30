@@ -136,7 +136,7 @@ Wheel:
   Layer 2: Up minimizes; down closes mouseover window
 XButton1:
   Layer 1: Open C:\; hold XButton2 for Obsidian
-  Layer 2: Open Coding; hold XButton2 for Strands
+  Layer 2: Open Rover notification status
   Layer 3: Open terminal
 	)
 }
@@ -151,7 +151,7 @@ StartPlexampPlaylistPlayback(playlistID) {
 	return
 }
 PlexampCreatePlaylistQueue(playlistID) {
-	sUrl := "http://127.0.0.1:32500/player/playback/createPlayQueue?playlistID=" . playlistID . "&type=audio&shuffle=0&commandID=" . A_TickCount
+	sUrl := "http://127.0.0.1:32500/player/playback/createPlayQueue?playlistID=" . playlistID . "&type=audio&shuffle=1&commandID=" . A_TickCount
 	try {
 		oRequest := ComObjCreate("WinHttp.WinHttpRequest.5.1")
 		oRequest.SetTimeouts(1000, 1000, 1500, 2000)
@@ -503,10 +503,11 @@ RButton::
 	return
 XButton1 Up::
 	ResetGlobals()
-	if (!GetKeyState("XButton2","P")) {
-		OpenFolderAndMoveToSection("C:\TMLocal\Coding", Constants.ScreenSectionEnum.BotLeft)
+	sRoverStatusApp := "C:\TMLocal\Coding\AllLanguages\TMMacros\RoverStatus\bin\Release\net8.0-windows\RoverStatus.exe"
+	if (FileExist(sRoverStatusApp)) {
+		Run, %sRoverStatusApp%
 	} else {
-		OpenFolderAndMoveToSection("C:\TMLocal\Coding\AllLanguages\Strands", Constants.ScreenSectionEnum.BotLeft)
+		MsgBox, Rover Status has not been built yet. Build RoverStatus.csproj first.
 	}
 	return
 WheelUp::EasyResetMode(),MinimizeMouseoverWindow()
