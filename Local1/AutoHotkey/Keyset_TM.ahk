@@ -443,11 +443,12 @@ XButton1 Up::
 	if (GetKeyState("XButton2","P")) {
 		RunTMMacroJs("launchObsidian.js")
 	} else {
-		if (WinExist("TMApp")) {
-			WinClose, TMApp
-			WinWaitClose, TMApp,, 10
+		WinGet, hTMAppToClose, ID, TMApp
+		if (hTMAppToClose) {
+			WinClose, ahk_id %hTMAppToClose%
+			WinWaitClose, ahk_id %hTMAppToClose%,, 10
 			if (ErrorLevel) {
-				MsgBox, TMApp did not close, so it was not reopened.
+				MsgBox, The original TMApp window is still open, so TMApp was not reopened.
 				return
 			}
 		}
