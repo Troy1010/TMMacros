@@ -117,6 +117,7 @@ ShowDefaultContextKeysetHelp() {
 	(
 F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: AI Coding Layout
+G: Layer 1: Open TMApp
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
 F: Layer 1: Send YouTube video to phone (hover video first)
@@ -411,6 +412,10 @@ a::
 	}
 	OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
 	RunTMMacroJs("openGitClient.js")
+	return
+g::
+	ResetGlobals()
+	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
 	return
 s::
 	ResetGlobals()
