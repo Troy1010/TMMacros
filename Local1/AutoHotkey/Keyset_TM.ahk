@@ -116,7 +116,7 @@ ShowDefaultContextKeysetHelp() {
 	MsgBox,
 	(
 F2: Layer 1: Reload Keyset_TM.ahk
-A: Layer 1: Open ChatGPT (top-left), C:\ (bottom-left), and GitKraken
+A: Layer 1: AI Coding Layout
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
 F: Layer 1: Send YouTube video to phone (hover video first)
