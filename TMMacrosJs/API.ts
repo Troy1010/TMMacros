@@ -207,6 +207,8 @@ export class API {
             }
         } else if (WindowUtil.relaxedEquals(window, "GitKraken")) {
             window.setBounds(ScreenSectionType.big_right_two.toRectangle())
+        } else if (WindowUtil.relaxedEquals(window, "ChatGPT")) {
+            window.setBounds(ScreenSectionType.top_left.toRectangle())
         } else if (WindowUtil.relaxedEquals(window, "TMApp")) {
             window.setBounds(ScreenSectionType.big_right_three.toRectangle())
         } else if (WindowUtil.relaxedEquals(window, "idea64.exe")) {
