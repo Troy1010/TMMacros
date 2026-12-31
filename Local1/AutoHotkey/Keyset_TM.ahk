@@ -415,8 +415,15 @@ a::
 	return
 g::
 	ResetGlobals()
-	if (!WinExist("TMApp"))
-		Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
+	if (WinExist("TMApp")) {
+		WinClose, TMApp
+		WinWaitClose, TMApp,, 10
+		if (ErrorLevel) {
+			MsgBox, TMApp did not close, so it was not reopened.
+			return
+		}
+	}
+	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
 	WinWait, TMApp,, 90
 	if (!ErrorLevel) {
 		WinActivate, TMApp
