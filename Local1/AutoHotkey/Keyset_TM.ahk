@@ -415,7 +415,15 @@ a::
 	return
 g::
 	ResetGlobals()
-	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
+	if (!WinExist("TMApp"))
+		Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
+	WinWait, TMApp,, 90
+	if (!ErrorLevel) {
+		WinActivate, TMApp
+		WinWaitActive, TMApp,, 10
+		if (!ErrorLevel)
+			MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
+	}
 	return
 s::
 	ResetGlobals()
