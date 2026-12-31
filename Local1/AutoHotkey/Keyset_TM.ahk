@@ -118,6 +118,7 @@ ShowDefaultContextKeysetHelp() {
 F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: AI Coding Layout
 S: Layer 1: Toggle Plexamp play/pause
+N: Layer 1: Skip to next song
 D: Layer 1: Choose a Plexamp playlist
 F: Layer 1: Send YouTube video to phone (hover video first)
 Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
@@ -350,6 +351,10 @@ XButton2 Up::
 d::
 	ResetGlobals()
 	ShowPlexampPlaylistPicker()
+	return
+n::
+	ResetGlobals()
+	SendInput, {Media_Next}
 	return
 z::
 	ResetGlobals()
