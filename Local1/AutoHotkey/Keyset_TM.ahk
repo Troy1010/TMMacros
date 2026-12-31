@@ -117,7 +117,6 @@ ShowDefaultContextKeysetHelp() {
 	(
 F2: Layer 1: Reload Keyset_TM.ahk
 A: Layer 1: AI Coding Layout
-G: Layer 1: Open TMApp
 S: Layer 1: Toggle Plexamp play/pause
 D: Layer 1: Choose a Plexamp playlist
 F: Layer 1: Send YouTube video to phone (hover video first)
@@ -136,8 +135,8 @@ Wheel:
   Layer 1: Faster scrolling
   Layer 2: Up minimizes; down closes mouseover window
 XButton1:
-  Layer 1: Open C:\; hold XButton2 for Obsidian
-  Layer 2: Open Rover notification status
+  Layer 1: Open TMApp
+  Layer 2: Open C:\; hold XButton2 for Obsidian
   Layer 3: Open terminal
 	)
 }
@@ -413,25 +412,6 @@ a::
 	OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
 	RunTMMacroJs("openGitClient.js")
 	return
-g::
-	ResetGlobals()
-	if (WinExist("TMApp")) {
-		WinClose, TMApp
-		WinWaitClose, TMApp,, 10
-		if (ErrorLevel) {
-			MsgBox, TMApp did not close, so it was not reopened.
-			return
-		}
-	}
-	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
-	WinWait, TMApp,, 90
-	if (!ErrorLevel) {
-		WinActivate, TMApp
-		WinWaitActive, TMApp,, 10
-		if (!ErrorLevel)
-			MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
-	}
-	return
 s::
 	ResetGlobals()
 	SendInput, {Media_Play_Pause}
@@ -453,10 +433,21 @@ RButton::
 	return
 XButton1 Up::
 	ResetGlobals()
-	if (GetKeyState("XButton2","P")) {
-		RunTMMacroJs("launchObsidian.js")
-	} else {
-		OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
+	if (WinExist("TMApp")) {
+		WinClose, TMApp
+		WinWaitClose, TMApp,, 10
+		if (ErrorLevel) {
+			MsgBox, TMApp did not close, so it was not reopened.
+			return
+		}
+	}
+	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
+	WinWait, TMApp,, 90
+	if (!ErrorLevel) {
+		WinActivate, TMApp
+		WinWaitActive, TMApp,, 10
+		if (!ErrorLevel)
+			MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
 	}
 	return
 WheelUp::
@@ -522,11 +513,10 @@ RButton::
 	return
 XButton1 Up::
 	ResetGlobals()
-	sRoverStatusApp := "C:\TMLocal\Coding\AllLanguages\TMMacros\RoverStatus\bin\Release\net8.0-windows\RoverStatus.exe"
-	if (FileExist(sRoverStatusApp)) {
-		Run, %sRoverStatusApp%
+	if (GetKeyState("XButton2","P")) {
+		RunTMMacroJs("launchObsidian.js")
 	} else {
-		MsgBox, Rover Status has not been built yet. Build RoverStatus.csproj first.
+		OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
 	}
 	return
 WheelUp::EasyResetMode(),MinimizeMouseoverWindow()
