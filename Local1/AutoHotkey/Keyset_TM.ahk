@@ -448,7 +448,6 @@ RButton::
 				MoveAWinToSection(Constants.ScreenSectionEnum.Left)
 		}
 	} else {
-		;RunTMMacroPy("auto_move.pyw")
 		RunTMMacroJs("autoMove.js")
 	}
 	return
