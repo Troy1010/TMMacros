@@ -135,8 +135,8 @@ Wheel:
   Layer 1: Faster scrolling
   Layer 2: Up minimizes; down closes mouseover window
 XButton1:
-  Layer 1: Open TMApp
-  Layer 2: Open C:\; hold XButton2 for Obsidian
+  Layer 1: Open TMApp; hold XButton2 for Obsidian
+  Layer 2: Open C:\
   Layer 3: Open terminal
 	)
 }
@@ -433,21 +433,25 @@ RButton::
 	return
 XButton1 Up::
 	ResetGlobals()
-	if (WinExist("TMApp")) {
-		WinClose, TMApp
-		WinWaitClose, TMApp,, 10
-		if (ErrorLevel) {
-			MsgBox, TMApp did not close, so it was not reopened.
-			return
+	if (GetKeyState("XButton2","P")) {
+		RunTMMacroJs("launchObsidian.js")
+	} else {
+		if (WinExist("TMApp")) {
+			WinClose, TMApp
+			WinWaitClose, TMApp,, 10
+			if (ErrorLevel) {
+				MsgBox, TMApp did not close, so it was not reopened.
+				return
+			}
 		}
-	}
-	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
-	WinWait, TMApp,, 90
-	if (!ErrorLevel) {
-		WinActivate, TMApp
-		WinWaitActive, TMApp,, 10
-		if (!ErrorLevel)
-			MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
+		Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
+		WinWait, TMApp,, 90
+		if (!ErrorLevel) {
+			WinActivate, TMApp
+			WinWaitActive, TMApp,, 10
+			if (!ErrorLevel)
+				MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
+		}
 	}
 	return
 WheelUp::
@@ -513,11 +517,7 @@ RButton::
 	return
 XButton1 Up::
 	ResetGlobals()
-	if (GetKeyState("XButton2","P")) {
-		RunTMMacroJs("launchObsidian.js")
-	} else {
-		OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
-	}
+	OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
 	return
 WheelUp::EasyResetMode(),MinimizeMouseoverWindow()
 WheelDown::EasyResetMode(),CloseMouseoverWindow()
