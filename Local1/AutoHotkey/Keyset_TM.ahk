@@ -26,40 +26,6 @@ iFirefoxYouTubePointerY := 0
 sFirefoxOldMouseCoordMode := ""
 iTMAppStartupSpinnerFrame := 0
 sTMAppStartupSpinnerText := ""
-;-------Loop
-;Loop
-;{
-;	if (fScrollFastTimer > 0 and !bScrollingFast) {
-;		fScrollFastTimer := Max(0,fScrollFastTimer - GetTimePassed(fTimestamp))
-;	}
-;	if (iScrollCount > 0) {
-;		if (GetKeyState("WheelUp","P") != 0) ;is this necessary with SendInput?
-;		{
-;			if (iScrollCount > 30) {
-;				iScrollCount -= 3
-;				SendInput {Click WheelUp 3}
-;			}
-;			else {
-;				iScrollCount -= 1
-;				SendInput {Click WheelUp}
-;			}
-;		}
-;	}
-;	else if (iScrollCount < 0) {
-;		if (GetKeyState("WheelDown","P") != 0)
-;		{
-;			if (iScrollCount < -30) {
-;				iScrollCount += 3
-;				SendInput {Click WheelDown 3}
-;			}
-;			else {
-;				iScrollCount += 1
-;				SendInput {Click WheelDown}
-;			}
-;		}
-;	}
-;	sleep 2
-;}
 ;-------End Init
 return
 ;-------Safety Exit
@@ -114,6 +80,13 @@ ShowPlexampPlaylistPicker() {
 	Gui, PlexampPlaylistPicker:Add, Button, w230 h40 gPlayHighEnergy, Troy - High Energy
 	Gui, PlexampPlaylistPicker:Show, AutoSize Center
 }
+ShowEnvironmentVariablePicker() {
+	Gui, EnvironmentVariablePicker:Destroy
+	Gui, EnvironmentVariablePicker:New, +AlwaysOnTop +ToolWindow -MaximizeBox -MinimizeBox, Environment variable
+	Gui, EnvironmentVariablePicker:Add, Button, w230 h40 gPrepareEnvironmentVariableCommand, Set env var
+	Gui, EnvironmentVariablePicker:Add, Button, w230 h40 gShowEnvironmentVariables, Show env vars
+	Gui, EnvironmentVariablePicker:Show, AutoSize Center
+}
 ShowDefaultContextKeysetHelp() {
 	MsgBox,
 	(
@@ -124,6 +97,7 @@ N:
   Layer 1: Skip to next song
   Layer 2: Go to previous song
 D: Layer 1: Choose a Plexamp playlist
+C: Layer 1: Open environment-variable command picker
 F: Layer 1: Send YouTube video to phone (hover video first)
 Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
 Z: Layer 1: Narrate active window
@@ -243,6 +217,10 @@ WaiterTMAppStartupSpinner:
 		sTMAppStartupSpinnerText := "\   TMApp is starting..."
 	GuiControl, TMAppLoading:, TMAppLoadingText, %sTMAppStartupSpinnerText%
 	return
+WaiterSelectEnvironmentVariableValue:
+	SendInput, {Left 10}+{Left 5}
+	SetTimer, WaiterSelectEnvironmentVariableValue, Off
+	return
 WaiterFirefoxCopyYouTubeTime:
 	; Click the fourth YouTube player-menu row: Copy video URL at current time.
 	iFirefoxYouTubeMenuClickX := iFirefoxYouTubePointerX + 100
@@ -342,6 +320,19 @@ PlayHighEnergy:
 	Gui, PlexampPlaylistPicker:Destroy
 	StartPlexampPlaylistPlayback("242137")
 	return
+PrepareEnvironmentVariableCommand:
+	sEnvVarCommand := "[Environment]::SetEnvironmentVariable('NAME', 'VALUE', 'User')"
+	Gui, EnvironmentVariablePicker:Destroy
+	Run, powershell.exe -NoExit -Command "$Host.UI.RawUI.WindowTitle = 'Set env var'"
+	WinWaitActive, Set env var,, 10
+	if (!ErrorLevel) {
+		SendRaw, %sEnvVarCommand%
+	}
+	return
+ShowEnvironmentVariables:
+	Gui, EnvironmentVariablePicker:Destroy
+	Run, powershell.exe -NoExit -Command "$Host.UI.RawUI.WindowTitle = 'Environment variables'; 'User scope'; [Environment]::GetEnvironmentVariables('User').GetEnumerator() | Sort-Object Key | Format-List; 'Machine scope'; [Environment]::GetEnvironmentVariables('Machine').GetEnumerator() | Sort-Object Key | Format-List; 'Current process scope'; Get-ChildItem Env: | Sort-Object Name | Format-List"
+	return
 WaiterPlexampApi:
 	if (PlexampCreatePlaylistQueue(sPlexampPlaylistIDToPlay)) {
 		sPlexampPlaylistIDToPlay := ""
@@ -378,10 +369,11 @@ XButton2::
 XButton2 Up::
 	SetTimer, WaiterXB2, off
 	return
-;#+s::
-;	Run "res\ScreenSnip"
-;	return
 #if IsDefaultContext() and (iXB2Count == 1)
+c::
+	ResetGlobals()
+	ShowEnvironmentVariablePicker()
+	return
 d::
 	ResetGlobals()
 	ShowPlexampPlaylistPicker()
@@ -537,12 +529,6 @@ WheelDown::
 #if IsDefaultContext() and (iXB2Count == 2)
 LButton::
 	ResetGlobals()
-	;if (GetKeyState("XButton2","P") and GetKeyState("XButton1","P")) {
-	;	SetTimer, WaiterXB2, off
-	;	OpenFolderAndMoveToSection("C:\Dropbox\Projects\7DTD\Links_7DTD\VolatileHordes", Constants.ScreenSectionEnum.BotLeft)
-	;} else {
-	;	MoveAWinToSection(Constants.ScreenSectionEnum.Left)
-	;}
 	if (GetKeyState("XButton2","P")) {
 		RunWait C:\TMLocal\Coding\AllLanguages\TMMacros\Local1\Links\Oblivion
 	} else {
@@ -635,8 +621,6 @@ XButton1::z
 #if WinActive("Warhammer 40,000k: Darktide")
 F1::MsgBox2(NarrateWindow("ahk_id "+vMouseoverWin), true)
 XButton1::t
-;#if true
-;#Include SkypeMute.ahk
 #if WinActive("PlateUp")
 v::p
 b::o
