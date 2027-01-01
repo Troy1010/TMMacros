@@ -91,7 +91,7 @@ ShowDefaultContextKeysetHelp() {
 	MsgBox,
 	(
 F2: Layer 1: Reload Keyset_TM.ahk
-A: Layer 1: AI Coding Layout
+A: Layer 1: TMApp Coding Layout
 S: Layer 1: Toggle Plexamp play/pause
 N:
   Layer 1: Skip to next song
@@ -440,7 +440,7 @@ a::
 			MoveAWinToSection(Constants.ScreenSectionEnum.TopLeft)
 		}
 	}
-	OpenFolderAndMoveToSection("C:\", Constants.ScreenSectionEnum.BotLeft)
+	OpenFolderAndMoveToSection("C:\Users\troys\.tmapp", Constants.ScreenSectionEnum.BotLeft)
 	RunTMMacroJs("openGitClient.js")
 	return
 s::
