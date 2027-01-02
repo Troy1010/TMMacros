@@ -87,12 +87,12 @@ ShowEnvironmentVariablePicker() {
 	Gui, EnvironmentVariablePicker:Add, Button, w230 h40 gShowEnvironmentVariables, Show env vars
 	Gui, EnvironmentVariablePicker:Show, AutoSize Center
 }
-ShowDevEnvPicker() {
-	Gui, DevEnvPicker:Destroy
-	Gui, DevEnvPicker:New, +AlwaysOnTop +ToolWindow -MaximizeBox -MinimizeBox, TMApp startup mode
-	Gui, DevEnvPicker:Add, Button, w230 h40 gSelectNormalDevEnv, Normal
-	Gui, DevEnvPicker:Add, Button, w230 h40 gSelectDevEnv1, DenEnv1
-	Gui, DevEnvPicker:Show, AutoSize Center
+ShowTMAppDevEnvPicker() {
+	Gui, TMAppDevEnvPicker:Destroy
+	Gui, TMAppDevEnvPicker:New, +AlwaysOnTop +ToolWindow -MaximizeBox -MinimizeBox, TMApp startup mode
+	Gui, TMAppDevEnvPicker:Add, Button, w230 h40 gSelectNormalDevEnv, Normal
+	Gui, TMAppDevEnvPicker:Add, Button, w230 h40 gSelectDevEnv1, DenEnv1
+	Gui, TMAppDevEnvPicker:Show, AutoSize Center
 }
 WriteDevEnvSetting(value) {
 	oDevEnvSettings := FileOpen("C:\TMLocal\Coding\AllLanguages\TMApp\DevEnvSettings.txt", "w")
@@ -367,14 +367,14 @@ WaiterPlexampApi:
 	return
 ;-------Labels
 SelectNormalDevEnv:
-	Gui, DevEnvPicker:Destroy
+	Gui, TMAppDevEnvPicker:Destroy
 	if (WriteDevEnvSetting("0"))
 		OpenTMApp()
 	else
 		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
 	return
 SelectDevEnv1:
-	Gui, DevEnvPicker:Destroy
+	Gui, TMAppDevEnvPicker:Destroy
 	if (WriteDevEnvSetting("1"))
 		OpenTMApp()
 	else
@@ -411,7 +411,7 @@ d::
 	return
 v::
 	ResetGlobals()
-	ShowDevEnvPicker()
+	ShowTMAppDevEnvPicker()
 	return
 n::
 	ResetGlobals()
