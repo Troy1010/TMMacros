@@ -437,10 +437,10 @@ a::
 		WinActivate, ahk_exe ChatGPT.exe
 		WinWaitActive, ahk_exe ChatGPT.exe,, 10
 		if (!ErrorLevel) {
-			MoveAWinToSection(Constants.ScreenSectionEnum.TopLeft)
+			MoveAWinToSection(Constants.ScreenSectionEnum.BotLeft)
 		}
 	}
-	OpenFolderAndMoveToSection("C:\Users\troys\.tmapp", Constants.ScreenSectionEnum.BotLeft)
+	OpenFolderAndMoveToSection("C:\Users\troys\.tmapp", Constants.ScreenSectionEnum.TopLeft)
 	RunTMMacroJs("openGitClient.js")
 	return
 s::
