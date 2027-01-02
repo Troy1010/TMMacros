@@ -17,7 +17,7 @@ OpenTMApp() {
 		}
 	}
 	ShowTMAppStartupSpinner()
-	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp - Possible DevEnv.vbs"
+	Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Launch TMApp - Development.vbs"
 	WinWait, TMApp ahk_exe javaw.exe,, 90
 	if (!ErrorLevel) {
 		WinActivate, TMApp ahk_exe javaw.exe
