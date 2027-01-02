@@ -116,13 +116,14 @@ SetTMAppDevEnvAndLaunch(value) {
 	if (WriteDevEnvSetting(value))
 		OpenTMApp()
 	else
-		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
+		MsgBox, 16, TMApp startup mode, Could not write settings.devenv.txt.
 }
 WriteDevEnvSetting(value) {
-	oDevEnvSettings := FileOpen("C:\TMLocal\Coding\AllLanguages\TMApp\DevEnvSettings.txt", "w")
+	oDevEnvSettings := FileOpen("C:\TMLocal\Coding\AllLanguages\TMApp\settings.devenv.txt", "w")
 	if (!IsObject(oDevEnvSettings))
 		return false
-	oDevEnvSettings.Write(value)
+	oDevEnvSettings.Write("# Possible launchMode values are listed in DevEnvList.txt." . Chr(13) . Chr(10))
+	oDevEnvSettings.Write("launchMode = " . Chr(34) . value . Chr(34))
 	oDevEnvSettings.Close()
 	return true
 }
@@ -412,7 +413,7 @@ SelectTMAppDevEnv:
 		MsgBox, 16, TMApp startup mode, The selected environment was not found in DevEnvList.txt.
 		return
 	}
-	SetTMAppDevEnvAndLaunch(iTMAppDevEnvIndex - 1)
+	SetTMAppDevEnvAndLaunch(sSelectedTMAppDevEnv)
 	return
 ;-------Keyset
 #if IsDefaultContext()
