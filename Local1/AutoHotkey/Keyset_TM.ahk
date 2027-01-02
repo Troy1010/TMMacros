@@ -88,11 +88,35 @@ ShowEnvironmentVariablePicker() {
 	Gui, EnvironmentVariablePicker:Show, AutoSize Center
 }
 ShowTMAppDevEnvPicker() {
+	global
 	Gui, TMAppDevEnvPicker:Destroy
+	FileRead, sTMAppDevEnvList, C:\TMLocal\Coding\AllLanguages\TMApp\DevEnvList.txt
+	if (ErrorLevel) {
+		MsgBox, 16, TMApp startup mode, Could not read DevEnvList.txt.
+		return
+	}
 	Gui, TMAppDevEnvPicker:New, +AlwaysOnTop +ToolWindow -MaximizeBox -MinimizeBox, TMApp startup mode
-	Gui, TMAppDevEnvPicker:Add, Button, w230 h40 gSelectNormalDevEnv, Normal
-	Gui, TMAppDevEnvPicker:Add, Button, w230 h40 gSelectDevEnv1, DenEnv1
+	iTMAppDevEnvButtonCount := 0
+	Loop, Parse, sTMAppDevEnvList, `n, `r
+	{
+		sTMAppDevEnvName := Trim(A_LoopField)
+		if (sTMAppDevEnvName = "")
+			continue
+		iTMAppDevEnvButtonCount += 1
+		Gui, TMAppDevEnvPicker:Add, Button, w230 h40 gSelectTMAppDevEnv, %sTMAppDevEnvName%
+	}
+	if (!iTMAppDevEnvButtonCount) {
+		Gui, TMAppDevEnvPicker:Destroy
+		MsgBox, 16, TMApp startup mode, DevEnvList.txt contains no environment names.
+		return
+	}
 	Gui, TMAppDevEnvPicker:Show, AutoSize Center
+}
+SetTMAppDevEnvAndLaunch(value) {
+	if (WriteDevEnvSetting(value))
+		OpenTMApp()
+	else
+		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
 }
 WriteDevEnvSetting(value) {
 	oDevEnvSettings := FileOpen("C:\TMLocal\Coding\AllLanguages\TMApp\DevEnvSettings.txt", "w")
@@ -366,19 +390,29 @@ WaiterPlexampApi:
 	SetTimer, WaiterPlexampApi, -250
 	return
 ;-------Labels
-SelectNormalDevEnv:
+SelectTMAppDevEnv:
+	sSelectedTMAppDevEnv := A_GuiControl
 	Gui, TMAppDevEnvPicker:Destroy
-	if (WriteDevEnvSetting("0"))
-		OpenTMApp()
-	else
-		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
-	return
-SelectDevEnv1:
-	Gui, TMAppDevEnvPicker:Destroy
-	if (WriteDevEnvSetting("1"))
-		OpenTMApp()
-	else
-		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
+	FileRead, sTMAppDevEnvList, C:\TMLocal\Coding\AllLanguages\TMApp\DevEnvList.txt
+	if (ErrorLevel) {
+		MsgBox, 16, TMApp startup mode, Could not read DevEnvList.txt.
+		return
+	}
+	iTMAppDevEnvIndex := 0
+	Loop, Parse, sTMAppDevEnvList, `n, `r
+	{
+		sTMAppDevEnvName := Trim(A_LoopField)
+		if (sTMAppDevEnvName = "")
+			continue
+		iTMAppDevEnvIndex += 1
+		if (sTMAppDevEnvName = sSelectedTMAppDevEnv)
+			break
+	}
+	if (iTMAppDevEnvIndex = 0 || sTMAppDevEnvName != sSelectedTMAppDevEnv) {
+		MsgBox, 16, TMApp startup mode, The selected environment was not found in DevEnvList.txt.
+		return
+	}
+	SetTMAppDevEnvAndLaunch(iTMAppDevEnvIndex - 1)
 	return
 ;-------Keyset
 #if IsDefaultContext()
