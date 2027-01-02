@@ -131,6 +131,21 @@ export class API {
 
     @logMethodName
     @logExecutionTime
+    static openTMAppInIntelliJ() {
+        const intelliJPath = "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2025.2\\bin\\idea64.exe";
+        const projectPath = "C:\\TMLocal\\Coding\\AllLanguages\\TMApp";
+        exec(`start "" "${intelliJPath}" "${projectPath}"`, (error, stdout, stderr) => {
+            if (error) {
+                Log.d(`Could not open TMApp in IntelliJ IDEA: ${error.message}`);
+                return;
+            }
+        });
+        WindowUtil.waitForActiveWindow("idea64.exe")
+            .setBounds(ScreenSectionType.big_right_five.toRectangle())
+    }
+
+    @logMethodName
+    @logExecutionTime
     static openDefaultFolder() {
         Misc.openFolderOrFile(config().developGenericFolder)
         WindowUtil.waitForActiveWindow("Explorer", "Finder")

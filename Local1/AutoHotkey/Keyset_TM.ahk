@@ -511,6 +511,7 @@ a::
 		}
 	}
 	OpenFolderAndMoveToSection("C:\Users\troys\.tmapp", Constants.ScreenSectionEnum.TopLeft)
+	RunTMMacroJs("openTMAppInIntelliJ.js")
 	RunTMMacroJs("openGitClient.js")
 	return
 s::
