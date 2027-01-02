@@ -24,8 +24,6 @@ iFirefoxYouTubeLoadWaitCount := 0
 iFirefoxYouTubePointerX := 0
 iFirefoxYouTubePointerY := 0
 sFirefoxOldMouseCoordMode := ""
-iTMAppStartupSpinnerFrame := 0
-sTMAppStartupSpinnerText := ""
 ;-------End Init
 return
 ;-------Safety Exit
@@ -213,24 +211,7 @@ PlexampChangeVolume(iChange) {
 ShowFirefoxYouTubeFailure(sMessage) {
 	MsgBox, 48, YouTube to phone stopped, %sMessage%
 }
-ShowTMAppStartupSpinner() {
-	global iTMAppStartupSpinnerFrame
-	global sTMAppStartupSpinnerText
-	global TMAppLoadingText
-	iTMAppStartupSpinnerFrame := 0
-	sTMAppStartupSpinnerText := "|   TMApp is starting..."
-	Gui, TMAppLoading:Destroy
-	Gui, TMAppLoading:New, +AlwaysOnTop -Caption +Border +ToolWindow
-	Gui, TMAppLoading:Margin, 18, 14
-	Gui, TMAppLoading:Font, s11, Segoe UI
-	Gui, TMAppLoading:Add, Text, vTMAppLoadingText w230 h30 Center, %sTMAppStartupSpinnerText%
-	Gui, TMAppLoading:Show, AutoSize Center
-	SetTimer, WaiterTMAppStartupSpinner, 120
-}
-CloseTMAppStartupSpinner() {
-	SetTimer, WaiterTMAppStartupSpinner, Off
-	Gui, TMAppLoading:Destroy
-}
+
 ;-------Labels
 WaiterScroll_XB1Context:
 	fScrollFastTimer := 0
@@ -246,18 +227,7 @@ WaiterDRGMouseZOff:
 	SoundBeep, 400, 150
 	SetTimer, WaiterDRGMouseZOff, off
 	return
-WaiterTMAppStartupSpinner:
-	iTMAppStartupSpinnerFrame := Mod(iTMAppStartupSpinnerFrame, 4) + 1
-	if (iTMAppStartupSpinnerFrame = 1)
-		sTMAppStartupSpinnerText := "|   TMApp is starting..."
-	else if (iTMAppStartupSpinnerFrame = 2)
-		sTMAppStartupSpinnerText := "/   TMApp is starting..."
-	else if (iTMAppStartupSpinnerFrame = 3)
-		sTMAppStartupSpinnerText := "-   TMApp is starting..."
-	else
-		sTMAppStartupSpinnerText := "\   TMApp is starting..."
-	GuiControl, TMAppLoading:, TMAppLoadingText, %sTMAppStartupSpinnerText%
-	return
+
 WaiterSelectEnvironmentVariableValue:
 	SendInput, {Left 10}+{Left 5}
 	SetTimer, WaiterSelectEnvironmentVariableValue, Off

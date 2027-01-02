@@ -1,18 +1,25 @@
-;This is meant to help ChatGPT Desktop gain the ability to reload Keyset_TM.ahk.
+;-------Notes
+;This is meant to help Codex gain the ability to trigger AHK actions.
+;(Perhaps I should just make it have .ahk files to launch?)
+;
+;-------Settings
 #SingleInstance Force
-
+;
+;-------Globals
 sReloadSignalPath := A_ScriptDir . "\KeysetTMReloadSignal.txt"
+;-------Init
 FileRead, sLastReloadSignal, %sReloadSignalPath%
 sRelaunchTMAppSignalPath := A_ScriptDir . "\KeysetTMRelaunchTMAppSignal.txt"
 FileRead, sLastRelaunchTMAppSignal, %sRelaunchTMAppSignalPath%
 SetTimer, CheckReloadSignal, 250
-
 Loop
 {
 	Sleep 10
 }
 return
-
+;-------Dependencies
+#include <TM_Commands>
+;-------Labels
 CheckReloadSignal:
 	FileRead, sCurrentReloadSignal, %sReloadSignalPath%
 	if (ErrorLevel) {
@@ -26,11 +33,6 @@ CheckReloadSignal:
 	FileRead, sCurrentRelaunchTMAppSignal, %sRelaunchTMAppSignalPath%
 	if (!ErrorLevel && sCurrentRelaunchTMAppSignal != sLastRelaunchTMAppSignal) {
 		sLastRelaunchTMAppSignal := sCurrentRelaunchTMAppSignal
-		SendLevel, 1
-		SendInput, {XButton2 down}
-		Sleep, 100
-		SendInput, {XButton2 up}
-		Sleep, 50
-		SendInput, {XButton1 down}{XButton1 up}
+		OpenTMApp()
 	}
 	return

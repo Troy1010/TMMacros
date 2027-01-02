@@ -6,6 +6,24 @@ OpenObsidian() {
 	WinWaitActivate("Obsidian", 2)
 	MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
 }
+ShowTMAppStartupSpinner() {
+	global iTMAppStartupSpinnerFrame
+	global sTMAppStartupSpinnerText
+	global TMAppLoadingText
+	iTMAppStartupSpinnerFrame := 0
+	sTMAppStartupSpinnerText := "|   TMApp is starting..."
+	Gui, TMAppLoading:Destroy
+	Gui, TMAppLoading:New, +AlwaysOnTop -Caption +Border +ToolWindow
+	Gui, TMAppLoading:Margin, 18, 14
+	Gui, TMAppLoading:Font, s11, Segoe UI
+	Gui, TMAppLoading:Add, Text, vTMAppLoadingText w230 h30 Center, %sTMAppStartupSpinnerText%
+	Gui, TMAppLoading:Show, AutoSize Center
+	SetTimer, WaiterTMAppStartupSpinner, 120
+}
+CloseTMAppStartupSpinner() {
+	SetTimer, WaiterTMAppStartupSpinner, Off
+	Gui, TMAppLoading:Destroy
+}
 OpenTMApp() {
 	WinGet, hTMAppToClose, ID, TMApp ahk_exe javaw.exe
 	if (hTMAppToClose) {
@@ -28,3 +46,16 @@ OpenTMApp() {
 	CloseTMAppStartupSpinner()
 	return !ErrorLevel
 }
+
+WaiterTMAppStartupSpinner:
+	iTMAppStartupSpinnerFrame := Mod(iTMAppStartupSpinnerFrame, 4) + 1
+	if (iTMAppStartupSpinnerFrame = 1)
+		sTMAppStartupSpinnerText := "|   TMApp is starting..."
+	else if (iTMAppStartupSpinnerFrame = 2)
+		sTMAppStartupSpinnerText := "/   TMApp is starting..."
+	else if (iTMAppStartupSpinnerFrame = 3)
+		sTMAppStartupSpinnerText := "-   TMApp is starting..."
+	else
+		sTMAppStartupSpinnerText := "\   TMApp is starting..."
+	GuiControl, TMAppLoading:, TMAppLoadingText, %sTMAppStartupSpinnerText%
+	return
