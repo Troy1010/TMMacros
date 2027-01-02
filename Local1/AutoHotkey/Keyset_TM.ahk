@@ -483,7 +483,7 @@ XButton1 Up::
 			WinActivate, TMApp
 			WinWaitActive, TMApp,, 10
 			if (!ErrorLevel)
-				MoveAWinToSection(Constants.ScreenSectionEnum.BigRightThree)
+				MoveAWinToSection(Constants.ScreenSectionEnum.BigRightFour)
 		}
 		CloseTMAppStartupSpinner()
 	}

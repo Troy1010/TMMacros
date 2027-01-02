@@ -23,7 +23,8 @@ develop-eggs/
 downloads/
 eggs/
 .eggs/
-lib/
+# TMEdit
+#lib/
 !/Windows/AutoHotkey/lib
 lib64/
 parts/

@@ -210,7 +210,7 @@ export class API {
         } else if (WindowUtil.relaxedEquals(window, "ChatGPT")) {
             window.setBounds(ScreenSectionType.top_left.toRectangle())
         } else if (WindowUtil.relaxedEquals(window, "TMApp")) {
-            window.setBounds(ScreenSectionType.big_right_three.toRectangle())
+            window.setBounds(ScreenSectionType.big_right_four.toRectangle())
         } else if (WindowUtil.relaxedEquals(window, "idea64.exe")) {
             const cur_screen_section = Misc.activeWindowScreenSection();
             if (cur_screen_section === ScreenSectionType.big_right) {
