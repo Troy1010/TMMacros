@@ -368,12 +368,16 @@ WaiterPlexampApi:
 ;-------Labels
 SelectNormalDevEnv:
 	Gui, DevEnvPicker:Destroy
-	if (!WriteDevEnvSetting("0"))
+	if (WriteDevEnvSetting("0"))
+		OpenTMApp()
+	else
 		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
 	return
 SelectDevEnv1:
 	Gui, DevEnvPicker:Destroy
-	if (!WriteDevEnvSetting("1"))
+	if (WriteDevEnvSetting("1"))
+		OpenTMApp()
+	else
 		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
 	return
 ;-------Keyset
@@ -498,25 +502,7 @@ XButton1 Up::
 	if (GetKeyState("XButton2","P")) {
 		RunTMMacroJs("launchObsidian.js")
 	} else {
-		WinGet, hTMAppToClose, ID, TMApp
-		if (hTMAppToClose) {
-			WinClose, ahk_id %hTMAppToClose%
-			WinWaitClose, ahk_id %hTMAppToClose%,, 10
-			if (ErrorLevel) {
-				MsgBox, The original TMApp window is still open, so TMApp was not reopened.
-				return
-			}
-		}
-		ShowTMAppStartupSpinner()
-		Run, wscript.exe "C:\TMLocal\Coding\AllLanguages\TMApp\Start TMApp.vbs"
-		WinWait, TMApp,, 90
-		if (!ErrorLevel) {
-			WinActivate, TMApp
-			WinWaitActive, TMApp,, 10
-			if (!ErrorLevel)
-				MoveAWinToSection(Constants.ScreenSectionEnum.BigRightFour)
-		}
-		CloseTMAppStartupSpinner()
+		OpenTMApp()
 	}
 	return
 WheelUp::
