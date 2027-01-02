@@ -87,6 +87,21 @@ ShowEnvironmentVariablePicker() {
 	Gui, EnvironmentVariablePicker:Add, Button, w230 h40 gShowEnvironmentVariables, Show env vars
 	Gui, EnvironmentVariablePicker:Show, AutoSize Center
 }
+ShowDevEnvPicker() {
+	Gui, DevEnvPicker:Destroy
+	Gui, DevEnvPicker:New, +AlwaysOnTop +ToolWindow -MaximizeBox -MinimizeBox, TMApp startup mode
+	Gui, DevEnvPicker:Add, Button, w230 h40 gSelectNormalDevEnv, Normal
+	Gui, DevEnvPicker:Add, Button, w230 h40 gSelectDevEnv1, DenEnv1
+	Gui, DevEnvPicker:Show, AutoSize Center
+}
+WriteDevEnvSetting(value) {
+	oDevEnvSettings := FileOpen("C:\TMLocal\Coding\AllLanguages\TMApp\DevEnvSettings.txt", "w")
+	if (!IsObject(oDevEnvSettings))
+		return false
+	oDevEnvSettings.Write(value)
+	oDevEnvSettings.Close()
+	return true
+}
 ShowDefaultContextKeysetHelp() {
 	MsgBox,
 	(
@@ -98,6 +113,7 @@ N:
   Layer 2: Go to previous song
 D: Layer 1: Choose a Plexamp playlist
 C: Layer 1: Open environment-variable command picker
+V: Layer 1: Choose TMApp startup mode
 F: Layer 1: Send YouTube video to phone (hover video first)
 Numpad +/-: Layer 1: Adjust Plexamp volume (5`% per press; stay in layer)
 Z: Layer 1: Narrate active window
@@ -349,6 +365,17 @@ WaiterPlexampApi:
 	}
 	SetTimer, WaiterPlexampApi, -250
 	return
+;-------Labels
+SelectNormalDevEnv:
+	Gui, DevEnvPicker:Destroy
+	if (!WriteDevEnvSetting("0"))
+		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
+	return
+SelectDevEnv1:
+	Gui, DevEnvPicker:Destroy
+	if (!WriteDevEnvSetting("1"))
+		MsgBox, 16, TMApp startup mode, Could not write DevEnvSettings.txt.
+	return
 ;-------Keyset
 #if IsDefaultContext()
 MButton::WinTab()
@@ -377,6 +404,10 @@ c::
 d::
 	ResetGlobals()
 	ShowPlexampPlaylistPicker()
+	return
+v::
+	ResetGlobals()
+	ShowDevEnvPicker()
 	return
 n::
 	ResetGlobals()
